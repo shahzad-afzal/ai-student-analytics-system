@@ -1,0 +1,17 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h2>Student Dashboard</h2>
+
+<p>Welcome {{ student.user.username }}</p>
+
+<a href="{% url 'edit_profile' %}">Edit Profile</a>
+
+<h3>Your Courses</h3>
+<ul>
+{% for e in enrollments %}
+    <li>{{ e.course.title }}</li>
+{% endfor %}
+</ul>
+
+{% endblock %}

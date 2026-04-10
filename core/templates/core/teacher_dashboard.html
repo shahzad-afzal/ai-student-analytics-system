@@ -1,0 +1,26 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h2>Teacher Dashboard</h2>
+
+<a href="{% url 'add_course' %}">Add Course</a>
+
+<table>
+<tr>
+    <th>Title</th>
+    <th>Actions</th>
+</tr>
+
+{% for c in page_obj %}
+<tr>
+    <td>{{ c.title }}</td>
+    <td>
+        <a href="{% url 'edit_course' c.id %}">Edit</a>
+        <a href="{% url 'delete_course' c.id %}">Delete</a>
+        <a href="{% url 'enrolled_students' c.id %}">Students</a>
+    </td>
+</tr>
+{% endfor %}
+</table>
+
+{% endblock %}

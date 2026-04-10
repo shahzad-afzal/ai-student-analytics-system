@@ -1,0 +1,335 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<style>
+.auth-fullscreen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    z-index: 9999;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Left Branding Panel */
+.auth-left {
+    width: 45%;
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 40%, #0891b2 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 80px 56px;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-left::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 400px; height: 400px;
+    background: rgba(8, 145, 178, 0.15);
+    border-radius: 50%;
+}
+.auth-left::after {
+    content: '';
+    position: absolute;
+    bottom: -120px; left: -60px;
+    width: 500px; height: 500px;
+    background: rgba(99, 102, 241, 0.1);
+    border-radius: 50%;
+}
+
+.auth-left-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 60px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-left-logo-icon {
+    width: 50px; height: 50px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.auth-left-logo span {
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.auth-left-title {
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-left-title span {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.auth-left-sub {
+    color: rgba(255,255,255,0.65);
+    font-size: 0.95rem;
+    line-height: 1.75;
+    max-width: 340px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-steps {
+    margin-top: 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.auth-step-num {
+    width: 28px; height: 28px;
+    background: rgba(56, 189, 248, 0.2);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #38bdf8;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.auth-step-text {
+    color: rgba(255,255,255,0.75);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.auth-step-text strong {
+    color: white;
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+}
+
+/* Right Form Panel */
+.auth-right {
+    width: 55%;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 48px;
+    overflow-y: auto;
+}
+
+.auth-form-box {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth-form-header {
+    margin-bottom: 30px;
+}
+
+.auth-form-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+
+.auth-form-subtitle {
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.auth-submit-btn {
+    width: 100%;
+    height: 52px;
+    background: linear-gradient(135deg, #1e293b, #0891b2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+    margin-top: 8px;
+}
+
+.auth-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(8, 145, 178, 0.3);
+}
+
+.auth-footer-link {
+    text-align: center;
+    margin-top: 24px;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.auth-footer-link a {
+    color: #0891b2;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.auth-footer-link a:hover { text-decoration: underline; }
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 20px 0;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+/* Style the Django form */
+.auth-fullscreen p {
+    margin-bottom: 16px;
+}
+.auth-fullscreen p label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #374151;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+.auth-fullscreen p input,
+.auth-fullscreen p select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    font-size: 0.9rem;
+    color: #0f172a;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.2s;
+    margin-bottom: 0;
+    box-sizing: border-box;
+}
+.auth-fullscreen p input:focus,
+.auth-fullscreen p select:focus {
+    border-color: #0891b2;
+    box-shadow: 0 0 0 4px rgba(8, 145, 178, 0.08);
+    outline: none;
+}
+.auth-fullscreen ul.errorlist {
+    list-style: none;
+    padding: 0;
+    margin: 4px 0 0;
+    color: #dc2626;
+    font-size: 0.8rem;
+}
+</style>
+
+<div class="auth-fullscreen">
+
+    <!-- LEFT: Branding Panel -->
+    <div class="auth-left">
+        <div class="auth-left-logo">
+            <div class="auth-left-logo-icon">
+                <i data-lucide="graduation-cap" size="24" style="color: white;"></i>
+            </div>
+            <span>STUDENT MANAGER</span>
+        </div>
+
+        <h1 class="auth-left-title">
+            Your <span>Journey</span><br>Starts Here
+        </h1>
+
+        <p class="auth-left-sub">
+            Create your account in seconds and get access to your personalized dashboard, courses, and progress reports.
+        </p>
+
+        <div class="auth-steps">
+            <div class="auth-step-item">
+                <div class="auth-step-num">1</div>
+                <div class="auth-step-text">
+                    <strong>Create Your Account</strong>
+                    Fill in your details to get started
+                </div>
+            </div>
+            <div class="auth-step-item">
+                <div class="auth-step-num">2</div>
+                <div class="auth-step-text">
+                    <strong>Log In to Your Portal</strong>
+                    Access your personal learning dashboard
+                </div>
+            </div>
+            <div class="auth-step-item">
+                <div class="auth-step-num">3</div>
+                <div class="auth-step-text">
+                    <strong>Start Learning</strong>
+                    View your courses, grades, and schedule
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Register Form -->
+    <div class="auth-right">
+        <div class="auth-form-box">
+            <div class="auth-form-header">
+                <h2 class="auth-form-title">Create Account</h2>
+                <p class="auth-form-subtitle">Fill in the details below to join the system.</p>
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="auth-submit-btn">
+                    Create My Account &rarr;
+                </button>
+            </form>
+
+            <div class="auth-divider">or</div>
+
+            <div class="auth-footer-link">
+                Already have an account? <a href="{% url 'login' %}">Log In Here</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

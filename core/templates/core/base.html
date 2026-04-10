@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management LMS</title>
+    <!-- Modern Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Main Styles -->
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- Galaxy Background Canvas -->
+    <canvas id="galaxyCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;"></canvas>
+
+    <div class="app-wrapper {% if not user.is_authenticated %}auth-screen{% endif %}" style="position:relative;z-index:1;">
+        <!-- Professional Side Navigation -->
+        {% if user.is_authenticated %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="{% url 'role_redirect' %}" class="brand no-underline">
+                    <i data-lucide="book-open" size="24" class="primary-text"></i>
+                    <span class="brand-text text-xl" style="font-size: 1.1rem; letter-spacing: 0;">STUDENT MANAGER</span>
+                </a>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="nav-group-label">Quick View</div>
+                <a href="{% url 'role_redirect' %}" class="side-link {% if request.resolver_match.url_name == 'role_redirect' %}active{% endif %}">
+                    <i data-lucide="home" size="16"></i> Home Page
+                </a>
+
+                {% if user.is_authenticated %}
+                    {% if user.groups.first.name == 'Admin' %}
+                        <div class="nav-group-label">Management</div>
+                        <a href="{% url 'manage_students' %}" class="side-link {% if 'students' in request.path %}active{% endif %}">
+                            <i data-lucide="users" size="16"></i> Students
+                        </a>
+                        <a href="{% url 'manage_teachers' %}" class="side-link {% if 'teachers' in request.path %}active{% endif %}">
+                            <i data-lucide="briefcase" size="16"></i> Teachers
+                        </a>
+                        <a href="{% url 'manage_courses' %}" class="side-link {% if 'courses' in request.path %}active{% endif %}">
+                            <i data-lucide="book-open" size="16"></i> Courses
+                        </a>
+                    {% endif %}
+                {% endif %}
+
+                <div class="nav-group-label">Tools</div>
+                <a href="#" class="side-link">
+                    <i data-lucide="calendar" size="16"></i> Calendar
+                </a>
+                <a href="#" class="side-link">
+                    <i data-lucide="file-text" size="16"></i> Library
+                </a>
+                <a href="{% url 'generate_report' %}" class="side-link {% if 'report' in request.path %}active{% endif %}">
+                    <i data-lucide="sparkles" size="16"></i> AI Report
+                </a>
+
+                <div class="nav-group-label">Account</div>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'logout' %}" method="post" style="width:100%;">
+                        {% csrf_token %}
+                        <button type="submit" class="side-link">
+                            <i data-lucide="log-out" size="16"></i> Log Out
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="side-link">
+                        <i data-lucide="log-in" size="16"></i> Log In
+                    </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        {% endif %}
+
+        <!-- Main Workspace Area -->
+        <div class="main-area">
+            {% if user.is_authenticated %}
+            <header class="top-bar">
+                <div class="flex items-center gap-20">
+                    <div class="relative">
+                        <i data-lucide="search" size="16" style="position: absolute; left: 12px; top: 11px; color: var(--text-muted);"></i>
+                        <input type="text" placeholder="Search anything..." class="search-input-offset mb-0" style="width: 320px; height: 38px; padding-left: 40px; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-20">
+                    {% if user.is_authenticated %}
+                        <div class="flex items-center gap-15">
+                            <div class="text-right">
+                                <div class="bold-600 white font-sm">{{ user.username }}</div>
+                                <div class="badge badge-primary" style="font-size: 0.65rem; padding: 2px 8px;">{{ user.groups.first.name|upper }}</div>
+                            </div>
+                            <div class="avatar-sm">
+                                {{ user.username|first|upper }}
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'register' %}" class="btn btn-primary p-btn-xs" style="padding: 10px 20px;">Get Started</a>
+                    {% endif %}
+                </div>
+            </header>
+            {% endif %}
+
+            <div class="content-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="animate-fade alert-success">
+                            <i data-lucide="check-circle" size="20"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% block content %}
+                {% endblock %}
+            </div>
+            <footer class="footer">
+                <div class="flex justify-between items-center">
+                    <p>&copy; 2026 Student Management System | Puray Project ka White Design</p>
+                    <div class="flex gap-15">
+                        <span class="text-muted">Simple & Clean UI</span>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+    <!-- Galaxy Animation -->
+    <script>
+    (function(){
+        const canvas = document.getElementById('galaxyCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        // Stars
+        const STAR_COUNT = 220;
+        const stars = [];
+        for (let i = 0; i < STAR_COUNT; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 1.8 + 0.2,
+                speed: Math.random() * 0.18 + 0.04,
+                opacity: Math.random() * 0.7 + 0.3,
+                twinkleSpeed: Math.random() * 0.02 + 0.005,
+                twinkleDir: Math.random() > 0.5 ? 1 : -1,
+            });
+        }
+
+        // Nebula blobs
+        const nebulas = [
+            { x: canvas.width * 0.15, y: canvas.height * 0.3, r: 320, color: 'rgba(99,102,241,0.06)' },
+            { x: canvas.width * 0.75, y: canvas.height * 0.6, r: 280, color: 'rgba(14,165,233,0.05)' },
+            { x: canvas.width * 0.5,  y: canvas.height * 0.15, r: 250, color: 'rgba(167,139,250,0.05)' },
+            { x: canvas.width * 0.9,  y: canvas.height * 0.1,  r: 200, color: 'rgba(34,211,238,0.04)' },
+        ];
+
+        // Shooting stars
+        const shoots = [];
+        function spawnShoot() {
+            if (shoots.length < 3 && Math.random() < 0.012) {
+                shoots.push({
+                    x: Math.random() * canvas.width * 0.6,
+                    y: Math.random() * canvas.height * 0.5,
+                    len: Math.random() * 120 + 60,
+                    speed: Math.random() * 6 + 5,
+                    opacity: 1,
+                    angle: Math.PI / 5,
+                });
+            }
+        }
+
+        // Floating particles
+        const particles = [];
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: Math.random() * 2.5 + 0.5,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                color: ['rgba(99,102,241,', 'rgba(14,165,233,', 'rgba(167,139,250,', 'rgba(34,211,238,'][Math.floor(Math.random()*4)],
+                opacity: Math.random() * 0.5 + 0.2,
+            });
+        }
+
+        let frame = 0;
+
+        function draw() {
+            frame++;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Dark galaxy background
+            const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            grad.addColorStop(0, '#06080f');
+            grad.addColorStop(0.4, '#0a0f1e');
+            grad.addColorStop(0.7, '#080d1a');
+            grad.addColorStop(1, '#050810');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Nebula glows
+            nebulas.forEach(n => {
+                const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
+                g.addColorStop(0, n.color);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Stars with twinkle
+            stars.forEach(s => {
+                s.opacity += s.twinkleSpeed * s.twinkleDir;
+                if (s.opacity >= 1) { s.opacity = 1; s.twinkleDir = -1; }
+                if (s.opacity <= 0.1) { s.opacity = 0.1; s.twinkleDir = 1; }
+                s.y += s.speed;
+                if (s.y > canvas.height) {
+                    s.y = 0;
+                    s.x = Math.random() * canvas.width;
+                }
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255,255,255,${s.opacity})`;
+                ctx.fill();
+            });
+
+            // Floating coloured particles
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.color + p.opacity + ')';
+                ctx.fill();
+            });
+
+            // Shooting stars
+            spawnShoot();
+            for (let i = shoots.length - 1; i >= 0; i--) {
+                const s = shoots[i];
+                ctx.save();
+                ctx.translate(s.x, s.y);
+                ctx.rotate(s.angle);
+                const sg = ctx.createLinearGradient(0, 0, s.len, 0);
+                sg.addColorStop(0, `rgba(255,255,255,${s.opacity})`);
+                sg.addColorStop(1, 'transparent');
+                ctx.strokeStyle = sg;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(s.len, 0);
+                ctx.stroke();
+                ctx.restore();
+                s.x += Math.cos(s.angle) * s.speed;
+                s.y += Math.sin(s.angle) * s.speed;
+                s.opacity -= 0.018;
+                if (s.opacity <= 0) shoots.splice(i, 1);
+            }
+
+            requestAnimationFrame(draw);
+        }
+
+        draw();
+    })();
+    </script>
+</body>
+</html>

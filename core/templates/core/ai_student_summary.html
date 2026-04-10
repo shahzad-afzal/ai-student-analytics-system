@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex items-center justify-center min-h-70">
+    <div class="card animate-fade max-w-650 w-full border-l-5-primary">
+        <div class="flex justify-between items-start mb-20">
+            <div>
+                <h2 class="flex items-center gap-10">
+                    <i data-lucide="brain-circuit" class="text-secondary"></i> 
+                    Intelligence Summary
+                </h2>
+                <p class="text-secondary mt-10">Analysis for Student ID: #{{ student.id|stringformat:"04d" }}</p>
+            </div>
+            <div class="badge badge-primary">GENAI-CERTIFIED</div>
+        </div>
+
+        <div class="p-2rem bg-search-dark radius-md relative overflow-hidden">
+            <i data-lucide="quote" class="icon-quote-pos" size="64"></i>
+            <h4 class="mb-20 primary-text">Evaluation for {{ student.user.username|title }}</h4>
+            <div class="report-quote-text">
+                {{ ai_content }}
+            </div>
+        </div>
+
+        <div class="mt-40 flex justify-between items-center">
+            <span class="text-secondary font-xs">Processed by Gemini-2.5-Flash</span>
+            <div class="flex gap-10">
+                <button onclick="window.print()" class="btn btn-outline p-10-15">
+                    <i data-lucide="printer" size="16"></i> Export
+                </button>
+                <a href="{% url 'manage_students' %}" class="btn btn-primary p-10-15">
+                    <i data-lucide="arrow-left" size="16"></i> Return
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

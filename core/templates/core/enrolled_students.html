@@ -1,0 +1,12 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<h2>Students in {{ course.title }}</h2>
+
+<ul>
+{% for e in enrollments %}
+    <li>{{ e.student.user.username }}</li>
+{% endfor %}
+</ul>
+
+{% endblock %}

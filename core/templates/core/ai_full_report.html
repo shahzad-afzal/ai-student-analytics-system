@@ -1,0 +1,40 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-30">
+    <div>
+        <h1 class="text-xl">Executive Intel Report</h1>
+        <p class="text-secondary font-sm">AI-synthesized system analytics & performance audits</p>
+    </div>
+    <div class="flex gap-15">
+        <button onclick="window.print()" class="btn btn-outline">
+            <i data-lucide="download"></i> Export Document
+        </button>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-primary">
+            <i data-lucide="layout-dashboard"></i> Home Hub
+        </a>
+    </div>
+</div>
+
+<div class="card animate-fade p-3rem bg-surface-dark border-t-primary-8">
+    <div class="flex justify-between items-center mb-40 pb-20 border-b-glass">
+        <div class="flex items-center gap-10">
+            <i data-lucide="bar-chart-3" class="text-secondary"></i>
+            <span class="audit-tag">INTERNAL AUDIT / GEMINI ENGINE</span>
+        </div>
+        <div class="text-secondary font-sm">REF: NEB-{% now "Ymd" %}</div>
+    </div>
+
+    <div class="ai-report-content">
+        {{ report_content|safe }}
+    </div>
+
+    <div class="mt-40 pt-20 border-t-dashed-glass text-center">
+        <p class="text-secondary font-sm text-italic">
+            This document is statistically generated based on current records in the Student Management DB. 
+            Automated recommendations should be reviewed by the board of directors.
+        </p>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<!-- Welcome Header Section -->
+<div class="flex justify-between items-center mb-40 animate-fade">
+    <div>
+        <h1 class="text-xl" style="font-size: 1.8rem;">Control Center</h1>
+        <p class="text-muted font-sm">Welcome back, <span class="primary-text bold-600">{{ user.username }}</span>. Everything is running <span class="success-text bold-600">Great</span>.</p>
+    </div>
+    <div class="flex gap-15">
+        <a href="{% url 'generate_report' %}" class="btn btn-primary" style="padding: 12px 24px;">
+            <i data-lucide="sparkles" size="18"></i> Get System Report
+        </a>
+    </div>
+</div>
+
+<!-- Key Performance Indicators (KPIs) -->
+<div class="stat-grid mb-40">
+    <div class="card stat-card" style="border-left: 4px solid var(--primary);">
+        <div class="stat-icon" style="background: var(--primary-soft); color: var(--primary);">
+            <i data-lucide="users"></i>
+        </div>
+        <div class="flex-1">
+            <div class="stat-value" style="font-size: 1.8rem;">{{ students.count }}</div>
+            <div class="stat-label">Total Learners</div>
+            <div class="flex items-center gap-5 mt-10">
+                <span class="status-dot dot-success"></span>
+                <span class="success-text font-xs bold-600">Active Directory</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card stat-card" style="border-left: 4px solid #0891b2;">
+        <div class="stat-icon" style="background: #ecfeff; color: #0891b2;">
+            <i data-lucide="book-open"></i>
+        </div>
+        <div class="flex-1">
+            <div class="stat-value" style="font-size: 1.8rem;">{{ courses.count }}</div>
+            <div class="stat-label">Total Courses</div>
+            <div class="flex items-center gap-5 mt-10">
+                <span class="status-dot dot-primary"></span>
+                <span class="primary-text font-xs bold-600">Active Lessons</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card stat-card" style="border-left: 4px solid #b45309;">
+        <div class="stat-icon" style="background: #fffbeb; color: #b45309;">
+            <i data-lucide="user-check"></i>
+        </div>
+        <div class="flex-1">
+            <div class="stat-value" style="font-size: 1.8rem;">{{ teachers.count|default:0 }}</div>
+            <div class="stat-label">Total Teachers</div>
+            <div class="mt-10">
+                <a href="{% url 'manage_teachers' %}" class="primary-text font-xs bold-600 no-underline hover-underline">Manage Teachers &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card stat-card" style="border-left: 4px solid var(--success);">
+        <div class="stat-icon" style="background: #ecfdf5; color: var(--success);">
+            <i data-lucide="clipboard-check"></i>
+        </div>
+        <div class="flex-1">
+            <div class="stat-value" style="font-size: 1.8rem;">{{ enrollments.count|default:0 }}</div>
+            <div class="stat-label">Total Enrolled</div>
+            <div class="mt-10">
+                <span class="text-muted font-xs">All good</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Control Grid -->
+<div class="grid grid-2-columns gap-30">
+    <!-- Quick Command Center -->
+    <div class="card">
+        <div class="flex items-center gap-10 mb-25">
+            <div style="background: var(--primary); color: white; padding: 6px; border-radius: 4px;">
+                <i data-lucide="zap" size="18"></i>
+            </div>
+            <h3>Quick Buttons</h3>
+        </div>
+        <div class="grid grid-2-columns gap-15">
+            <a href="{% url 'add_student' %}" class="btn btn-outline font-sm">
+                <i data-lucide="user-plus" size="16"></i> Add Student
+            </a>
+            <a href="{% url 'add_teacher' %}" class="btn btn-outline font-sm">
+                <i data-lucide="briefcase" size="16"></i> Hire Teacher
+            </a>
+            <a href="{% url 'add_course_admin' %}" class="btn btn-outline font-sm">
+                <i data-lucide="plus-square" size="16"></i> New Course
+            </a>
+            <a href="{% url 'generate_report' %}" class="btn btn-primary font-sm">
+                <i data-lucide="bar-chart-3" size="16"></i> View Stats
+            </a>
+        </div>
+    </div>
+
+    <!-- Live Event Feed -->
+    <div class="card">
+        <div class="flex items-center gap-10 mb-25">
+            <div style="background: var(--text-muted); color: white; padding: 6px; border-radius: 4px;">
+                <i data-lucide="activity" size="18"></i>
+            </div>
+            <h3>What's Happening</h3>
+        </div>
+        <div class="form-group" style="padding-left: 10px; border-left: 2px solid var(--border);">
+            <div class="mb-20">
+                <div class="bold-600 font-sm">System Status</div>
+                <div class="font-xs text-muted">Everything is working fine.</div>
+            </div>
+            <div class="mb-20">
+                <div class="bold-600 font-sm">Course Updates</div>
+                <div class="font-xs text-muted">New courses are now live.</div>
+            </div>
+            <div>
+                <div class="bold-600 font-sm">New Signups</div>
+                <div class="font-xs text-muted">Students are registering normally.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-30" style="background: #f8fafc; border-style: dashed;">
+    <div class="flex items-center gap-10 mb-20">
+        <i data-lucide="shield-check" class="primary-text" size="20"></i>
+        <h3>About System Management</h3>
+    </div>
+    <p class="text-muted lh-1-8" style="max-width: 900px;">
+        This system helps you manage students and teachers easily. 
+        Use the <strong>Quick Buttons</strong> to add people fast, or use the sidebar to see 
+        all lists. You can also get a simple <strong>Report</strong> to see how 
+        everything is going.
+    </p>
+</div>
+{% endblock %}
